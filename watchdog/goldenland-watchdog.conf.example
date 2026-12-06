@@ -1,0 +1,12 @@
+# goldenland watchdog config. Lives at /etc/goldenland-watchdog.conf (root only).
+# Discord webhook URL of #goldenland-alerts. Keep it secret, never commit it.
+WEBHOOK_URL=""
+
+DATA_MOUNT=/data
+DATA_UUID=d3232976-bcec-4a5e-93f4-d9e84b14a379
+
+WARN_PCT=85         # warn when the HDD is this full
+PAUSE_FREE_GB=40    # pause downloads below this much free space
+RESUME_FREE_GB=60   # resume them once this much is free again
+
+CONTAINERS="gluetun qbittorrent prowlarr byparr sonarr radarr bazarr jellyfin seerr recyclarr"
