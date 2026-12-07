@@ -11,7 +11,7 @@ async function login(): Promise<void> {
     signal: AbortSignal.timeout(15_000),
   });
   const text = await res.text();
-  if (!res.ok || text.trim() !== "Ok.") throw new Error("qBittorrent login failed, check QBIT_USERNAME/QBIT_PASSWORD");
+  if (!res.ok || text.trim() === "Fails.") throw new Error("qBittorrent login failed, check QBIT_USERNAME/QBIT_PASSWORD");
   cookie = (res.headers.getSetCookie()[0] ?? "").split(";")[0];
 }
 
