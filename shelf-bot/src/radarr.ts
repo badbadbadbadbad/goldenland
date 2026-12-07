@@ -1,8 +1,9 @@
 import { config } from "./config.js";
-import { getJson } from "./http.js";
+import { getJson, request } from "./http.js";
 import type { Movie } from "./library.js";
 
 interface RadarrMovie {
+  id: number;
   title: string;
   year: number;
   path: string;
@@ -18,10 +19,29 @@ export async function getMovies(): Promise<Movie[]> {
   return movies
     .filter((m) => m.hasFile ?? (m.statistics?.movieFileCount ?? 0) > 0)
     .map((m) => ({
+      id: m.id,
       title: m.title,
       year: m.year,
       path: m.path,
       bytes: m.statistics?.sizeOnDisk ?? m.sizeOnDisk ?? 0,
       watch: "none" as const,
     }));
+}
+
+const headers = () => ({ "X-Api-Key": config.radarr.key });
+
+export async function getMovieTorrents(movieId: number): Promise<string[]> {
+  const records = await getJson<{ downloadId?: string }[]>(
+    `${config.radarr.url}/api/v3/history/movie?movieId=${movieId}`,
+    headers(),
+  );
+  return [...new Set(records.flatMap((r) => (r.downloadId ? [r.downloadId.toLowerCase()] : [])))];
+}
+
+export async function deleteMovie(movieId: number): Promise<void> {
+  await request(
+    "DELETE",
+    `${config.radarr.url}/api/v3/movie/${movieId}?deleteFiles=true&addImportExclusion=false`,
+    headers(),
+  );
 }

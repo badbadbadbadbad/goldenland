@@ -18,3 +18,18 @@ export async function loadLibrary(): Promise<Library> {
 export async function buildDigest(): Promise<string> {
   return renderDigest(await loadLibrary());
 }
+
+// Titles and sizes only, cached briefly so autocomplete stays fast while typing.
+let cache: { lib: Library; at: number } | null = null;
+
+export async function cachedLibrary(fresh = false): Promise<Library> {
+  if (fresh || !cache || Date.now() - cache.at > 60_000) {
+    const [shows, movies] = await Promise.all([getShows(), getMovies()]);
+    cache = { lib: { shows, movies, disk: null }, at: Date.now() };
+  }
+  return cache.lib;
+}
+
+export function clearCache(): void {
+  cache = null;
+}

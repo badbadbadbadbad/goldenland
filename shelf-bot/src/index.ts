@@ -1,5 +1,6 @@
 import { Client, Events, GatewayIntentBits, MessageFlags, SlashCommandBuilder } from "discord.js";
 import { config } from "./config.js";
+import { removeAutocomplete, removeButton, removeCommand, removeCommands } from "./remove.js";
 import { buildDigest } from "./shelf.js";
 
 for (const [name, value] of Object.entries({
@@ -14,6 +15,7 @@ const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
 const commands = [
   new SlashCommandBuilder().setName("shelf").setDescription("What's on goldenland right now"),
+  ...removeCommands,
 ];
 
 async function postDigest(): Promise<void> {
@@ -48,12 +50,25 @@ client.once(Events.ClientReady, async (c) => {
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
-  if (!interaction.isChatInputCommand() || interaction.commandName !== "shelf") return;
-  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   try {
-    await interaction.editReply(await buildDigest());
+    if (interaction.isAutocomplete()) {
+      await removeAutocomplete(interaction);
+    } else if (interaction.isButton() && interaction.customId.startsWith("rm:")) {
+      await removeButton(interaction);
+    } else if (interaction.isChatInputCommand()) {
+      if (interaction.commandName === "shelf") {
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+        try {
+          await interaction.editReply(await buildDigest());
+        } catch (err) {
+          await interaction.editReply(`Couldn't build the shelf: ${(err as Error).message}`);
+        }
+      } else if (interaction.commandName === "remove" || interaction.commandName === "delete") {
+        await removeCommand(interaction);
+      }
+    }
   } catch (err) {
-    await interaction.editReply(`Couldn't build the shelf: ${(err as Error).message}`);
+    console.error("Interaction failed:", err);
   }
 });
 

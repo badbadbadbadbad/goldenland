@@ -37,7 +37,9 @@ function fit(s: string, max: number): string {
   return out + "…";
 }
 
-const gb = (bytes: number) => `${bytes > 0 ? Math.max(1, Math.round(bytes / GIB)) : 0} GB`;
+export const gb = (bytes: number) => `${bytes > 0 ? Math.max(1, Math.round(bytes / GIB)) : 0} GB`;
+
+export const seasonLabel = (n: number) => (n === 0 ? "SP" : `S${String(n).padStart(2, "0")}`);
 
 // left: [text, style] segments; size is right-aligned in the last column
 function row(left: [string, string][], size: string, sizeStyle: string): string {
@@ -49,7 +51,7 @@ function row(left: [string, string][], size: string, sizeStyle: string): string 
 function showLines(show: Show): string[] {
   const lines = [row([[fit(show.title, NAME_W - 1), STYLE.total]], gb(show.bytes), STYLE.total)];
   for (const s of show.seasons) {
-    const label = s.number === 0 ? "SP" : `S${String(s.number).padStart(2, "0")}`;
+    const label = seasonLabel(s.number);
     const count = s.files < s.total ? `  ${s.files}/${s.total} ep` : "";
     lines.push(row([["  ", STYLE.plain], [label, watchStyle(s.watch)], [count, STYLE.plain]], gb(s.bytes), STYLE.item));
   }

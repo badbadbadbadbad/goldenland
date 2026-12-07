@@ -62,3 +62,11 @@ export async function applyWatchStatus(lib: Library): Promise<void> {
     );
   }
 }
+
+export async function refreshLibrary(): Promise<void> {
+  await fetch(`${config.jellyfin.url}/Library/Refresh`, {
+    method: "POST",
+    headers: headers(),
+    signal: AbortSignal.timeout(15_000),
+  });
+}

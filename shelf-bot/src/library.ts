@@ -11,6 +11,7 @@ export interface Season {
 }
 
 export interface Show {
+  id: number;      // Sonarr series id
   title: string;
   path: string;    // series folder, e.g. /data/media/tv/The Bear
   bytes: number;
@@ -18,6 +19,7 @@ export interface Show {
 }
 
 export interface Movie {
+  id: number;      // Radarr movie id
   title: string;
   year: number;
   path: string;    // movie folder
