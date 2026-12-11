@@ -111,3 +111,11 @@ export async function deleteSeason(seriesId: number, season: number): Promise<vo
     await request("DELETE", `${base}/api/v3/episodefile/bulk`, headers(), { episodeFileIds: ids });
   }
 }
+
+// Same as Wanted → Missing → Search All in the Sonarr UI (monitored episodes only).
+export async function searchMissingEpisodes(): Promise<void> {
+  await request("POST", `${config.sonarr.url}/api/v3/command`, headers(), {
+    name: "MissingEpisodeSearch",
+    monitored: true,
+  });
+}

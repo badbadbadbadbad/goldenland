@@ -10,6 +10,8 @@ export const config = {
   shelfChannelId: process.env.SHELF_CHANNEL_ID ?? "",
   allowedUserIds: (process.env.ALLOWED_USER_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
   digestTime: process.env.DIGEST_TIME ?? "20:00",
+  missingSearchTime: process.env.MISSING_SEARCH_TIME ?? "04:00",
+  missingSearchEveryDays: Number(process.env.MISSING_SEARCH_EVERY_DAYS ?? "3"),
   sonarr: { url: process.env.SONARR_URL ?? "http://sonarr:8989", key: required("SONARR_API_KEY") },
   radarr: { url: process.env.RADARR_URL ?? "http://radarr:7878", key: required("RADARR_API_KEY") },
   qbit: {

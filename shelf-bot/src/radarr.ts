@@ -45,3 +45,12 @@ export async function deleteMovie(movieId: number): Promise<void> {
     headers(),
   );
 }
+
+// Same as Wanted → Missing → Search All in the Radarr UI (monitored movies only).
+export async function searchMissingMovies(): Promise<void> {
+  await request("POST", `${config.radarr.url}/api/v3/command`, headers(), {
+    name: "MissingMoviesSearch",
+    filterKey: "monitored",
+    filterValue: "true",
+  });
+}

@@ -118,3 +118,10 @@ export function renderDigest(lib: Library, now = new Date()): string {
   }
   return head;
 }
+
+// The table part of a digest message (between the ```ansi fences), used to
+// decide whether anything changed since the last daily post.
+export function digestTable(message: string): string | null {
+  const match = message.match(/```ansi\n([\s\S]*?)\n```/);
+  return match ? match[1] : null;
+}
